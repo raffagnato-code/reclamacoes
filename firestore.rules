@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function eu() { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function ativo() {
+      return logado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && eu().ativo == true
+        && eu().perfil in ['diretoria', 'funcionario'];
+    }
+    // Login da leitura automática: só escreve na caixa de entrada.
+    function robo() {
+      return logado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && eu().ativo == true
+        && eu().perfil == 'robo';
+    }
+    function diretoria() { return ativo() && eu().perfil == 'diretoria'; }
+    function assinado() {
+      return request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.autorNome == eu().nome
+        && request.resource.data.em == request.time;
+    }
+
+    match /usuarios/{uid} {
+      function valido() {
+        return request.resource.data.keys().hasOnly(['nome', 'email', 'perfil', 'ativo'])
+          && request.resource.data.nome is string
+          && request.resource.data.perfil in ['diretoria', 'funcionario', 'robo']
+          && request.resource.data.ativo is bool;
+      }
+      allow get: if logado() && (request.auth.uid == uid || ativo());
+      allow list: if ativo();
+      allow create: if diretoria() && valido();
+      // Ninguém retira o próprio acesso por engano.
+      allow update: if diretoria() && valido()
+        && (uid != request.auth.uid
+          || (request.resource.data.perfil == resource.data.perfil && request.resource.data.ativo == resource.data.ativo));
+    }
+
+    match /config/{id} {
+      allow read: if ativo();
+      allow create, update: if diretoria();
+    }
+
+    match /reclamacoes/{numero} {
+      // Toda gravação precisa vir junto com um registro novo no histórico.
+      function comHistorico() {
+        return existsAfter(/databases/$(database)/documents/reclamacoes/$(numero)/eventos/$(request.resource.data.ultimoEvento))
+          && !exists(/databases/$(database)/documents/reclamacoes/$(numero)/eventos/$(request.resource.data.ultimoEvento));
+      }
+      function mudou(campos) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasAny(campos);
+      }
+      allow read: if ativo();
+      allow create: if ativo()
+        && numero.matches('^[0-9]{5,12}$')
+        && request.resource.data.numero == numero
+        && request.resource.data.criadaPor == request.auth.uid
+        && request.resource.data.arquivada == false
+        && request.resource.data.encerrada == false
+        && comHistorico();
+      allow update: if ativo()
+        && comHistorico()
+        && !mudou(['numero', 'criadaPor', 'criadaEm', 'publicadaEm', 'descricao'])
+        && (diretoria()
+          || (!mudou(['prazoResposta', 'prazoResolucao', 'arquivada'])
+            && (!mudou(['responsavelUid', 'responsavelNome']) || resource.data.responsavelUid == '')));
+
+      match /eventos/{evento} {
+        allow read: if ativo();
+        allow create: if ativo() && assinado()
+          && request.resource.data.tipo is string
+          && request.resource.data.texto is string
+          && getAfter(/databases/$(database)/documents/reclamacoes/$(numero)).data.ultimoEvento == evento;
+      }
+    }
+
+    match /conferencias/{id} {
+      allow read: if ativo();
+      allow create: if ativo() && assinado();
+    }
+    match /auditoria/{id} {
+      allow read: if diretoria();
+      allow create: if ativo() && assinado();
+    }
+    match /entrada/{numero} {
+      allow read, delete: if ativo();
+      allow create, update: if robo()
+        && request.resource.data.numero == numero
+        && request.resource.data.keys().hasOnly(['numero', 'titulo', 'texto', 'publicadaEm', 'consumidor', 'motivo', 'situacao', 'interacoes', 'avaliacao', 'atualizadaEm']);
+    }
+    match /integracao/{id} {
+      allow read: if ativo();
+      allow create, update: if robo();
+    }
+    // Tudo o que não está acima é negado. Reclamações e históricos nunca são apagados.
+  }
+}

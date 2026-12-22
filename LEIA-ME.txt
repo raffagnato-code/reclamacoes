@@ -1,0 +1,90 @@
+RECLAMAÇÕES STUDIO DO SONO — INSTALAÇÃO (primeira etapa, versão gratuita)
+Versão 2: já traz pronta a leitura automática, que fica desligada até a empresa
+contratar a RA API. Para ligar depois, veja INTEGRACAO.txt.
+
+Faça no computador. Os nomes dos botões do Firebase podem mudar um pouco.
+
+ANTES DE COMEÇAR
+Use um projeto do Firebase que NÃO tenha outro aplicativo dentro. O passo 3
+substitui as regras de segurança do projeto e pararia o aplicativo que já
+estiver lá. Se houver outro, crie um projeto novo no plano Spark.
+
+PARTE 1 — FIREBASE (console.firebase.google.com)
+
+1. LOGIN
+   Authentication > Começar > E-mail/senha > Ativar > Salvar.
+
+2. BANCO DE DADOS
+   Firestore Database > Criar banco de dados > modo de produção
+   > local "southamerica-east1 (São Paulo)" > Criar.
+   O local não pode ser trocado depois.
+
+3. REGRAS DE SEGURANÇA (não pule: é isto que protege os dados)
+   Firestore Database > Regras. Apague tudo, cole o conteúdo inteiro do
+   arquivo firestore.rules e clique em Publicar.
+   Se aparecer erro, não continue e me mande a mensagem.
+
+4. SEU ACESSO DE DIRETORIA
+   a) Authentication > Usuários > Adicionar usuário. Use o seu e-mail e uma
+      senha forte. Copie o "UID do usuário" que aparece na lista.
+   b) Firestore Database > Dados > Iniciar coleção. Nome: usuarios
+      Código do documento: cole o UID
+      Campos, com letras minúsculas nos nomes:
+         nome     string    Rodolfo
+         email    string    (o seu e-mail)
+         perfil   string    diretoria
+         ativo    boolean   true
+      Salvar.
+   Os demais usuários você cria dentro do aplicativo.
+
+5. DADOS DO PROJETO
+   Engrenagem > Configurações do projeto > Seus aplicativos > ícone </> (Web).
+   Dê um nome e registre. Copie os valores de firebaseConfig para dentro do
+   arquivo js/config.js, entre as aspas, e salve.
+
+PARTE 2 — GITHUB (conta raffagnato-code)
+
+6. Crie um repositório NOVO e público, por exemplo: reclamacoes
+   Não use o vendas_lojas.
+7. Add file > Upload files. Arraste TODO o conteúdo desta pasta, inclusive as
+   pastas css, js, icones e robo. Clique em Commit changes.
+8. Settings > Pages > Branch: main > Save. Em alguns minutos aparece o
+   endereço, como https://raffagnato-code.github.io/reclamacoes/
+9. No Firebase: Authentication > Configurações > Domínios autorizados
+   > Adicionar domínio: raffagnato-code.github.io
+
+PARTE 3 — PRIMEIRO USO
+
+10. Abra o endereço e entre. Se ainda aparecer a faixa amarela de
+    DEMONSTRAÇÃO, o config.js está vazio: não cadastre clientes.
+11. Em Configurações, cadastre as lojas, os produtos, os fornecedores, o
+    expediente e os feriados locais. Depois crie os funcionários.
+12. No celular: Android, menu do Chrome > Instalar aplicativo.
+    iPhone, Safari > Compartilhar > Adicionar à Tela de Início.
+
+PARTE 4 — IA GRATUITA (opcional; o aplicativo funciona sem ela)
+
+13. No Firebase: AI Logic > Começar > escolha "Gemini Developer API".
+    Não ative faturamento.
+14. Em console.cloud.google.com, no MESMO projeto, abra a página do reCAPTCHA
+    (Fraud Defense) e crie uma chave do tipo Site para o domínio
+    raffagnato-code.github.io, sem a opção de caixa de seleção.
+15. No Firebase: App Check > Aplicativos > registre o aplicativo Web com
+    reCAPTCHA Enterprise e cole a chave de site.
+16. Cole a mesma chave em chaveRecaptcha, no js/config.js, e envie esse
+    arquivo de novo ao GitHub.
+17. No aplicativo: Configurações > Modelos de resposta e IA > marque a opção.
+
+O QUE ESTA VERSÃO NÃO FAZ
+- Sem a RA API contratada, não lê nada no Reclame Aqui: tudo é copiado e colado
+  por pessoas. Com ou sem ela, nunca publica respostas.
+- Não avisa com o aplicativo fechado.
+- Não guarda anexos; guarda links do Google Drive.
+- Não faz cópia de segurança sozinho. Baixe toda semana em Configurações.
+- Ainda não tem painel de reputação, simulador, gráficos nem relatórios.
+- Ainda não apaga nem anonimiza dados de um cliente que peça exclusão (LGPD).
+  Se isso acontecer antes da próxima etapa, me peça ajuda.
+- A troca automática de dados pessoais antes da IA pode falhar. A conferência
+  do funcionário é obrigatória.
+- As cotas gratuitas são diárias. Se acabarem, o aplicativo avisa e volta
+  quando renovarem.

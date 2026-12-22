@@ -1,0 +1,55 @@
+LEITURA AUTOMÁTICA DO RECLAME AQUI — COMO LIGAR
+Só funciona depois que a empresa contratar a RA API. Até lá, não faça nada:
+o aplicativo funciona normalmente com copiar e colar.
+
+ANTES DE ASSINAR, PERGUNTE AO RECLAME AQUI
+1. Qual o preço mensal e o prazo do contrato? Há taxa de instalação?
+2. Existe plano só de LEITURA? É o que este aplicativo usa.
+3. É preciso contratar também o HugMe, ou a API funciona sozinha?
+4. O campo source_external_id é o mesmo número (ID) que aparece na página da
+   reclamação? O aplicativo depende disso para não duplicar.
+5. A réplica do consumidor chega em "interactions" com o tipo 1 (Manifestação)?
+6. Há ambiente de teste ou período de experiência?
+7. O contrato permite guardar os dados em sistema próprio? O que ele exige
+   sobre a LGPD?
+Suporte técnico da API: suporteapi@reclameaqui.com.br
+Documentação: https://developer.hugme.com.br
+
+O QUE VAI ACONTECER DEPOIS DE LIGADO
+- A cada 15 minutos o robô lê as reclamações novas e as atualizadas.
+- Elas aparecem em "Chegou do Reclame Aqui", no início do aplicativo.
+- Vocês recebem um e-mail dizendo quantas chegaram, sem dados do cliente.
+- O funcionário confere e registra com um botão.
+- A reputação oficial aparece na tela Conferência.
+- O robô NÃO publica respostas. Também não guarda CPF, telefone, e-mail nem
+  mensagens privadas do consumidor.
+
+COMO LIGAR (no computador)
+
+1. LOGIN DO ROBÔ, no Firebase
+   a) Authentication > Usuários > Adicionar usuário. Use um e-mail só para isto
+      e uma senha longa. Copie o UID.
+   b) Firestore > coleção usuarios > Adicionar documento. Código: o UID.
+      Campos: nome (string) Leitura automatica
+              email (string) o e-mail do robô
+              perfil (string) robo
+              ativo (boolean) true
+   Esse login não abre o aplicativo; só escreve na caixa de entrada.
+
+2. PROGRAMA DO ROBÔ, em script.google.com
+   a) Novo projeto. Apague o que houver e cole o conteúdo de robo/Codigo.gs.
+   b) Configurações do projeto > marque "Mostrar arquivo de manifesto
+      appsscript.json". Volte ao editor e cole nele o robo/appsscript.json.
+
+3. PROPRIEDADES, em Configurações do projeto > Propriedades do script
+      RA_USUARIO e RA_SENHA      o Reclame Aqui entrega no contrato
+      FB_PROJETO e FB_CHAVE      projectId e apiKey do js/config.js
+      ROBO_EMAIL e ROBO_SENHA    do passo 1
+      AVISAR                     e-mails que recebem o aviso, com vírgula
+      ENDERECO_APP               endereço do aplicativo
+   Não mande essas senhas por mensagem nem coloque no GitHub.
+
+4. LIGAR
+   No editor, escolha a função "ligar" e clique em Executar. O Google pede
+   autorização na primeira vez. Sem erro vermelho, está ligado.
+   Para parar, execute a função "desligar".
